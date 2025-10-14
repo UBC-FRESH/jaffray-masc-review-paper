@@ -1,0 +1,577 @@
+% interactcsesample.tex
+% v1.05 - August 2017
+
+\documentclass[]{interact}
+
+\usepackage{epstopdf}% To incorporate .eps illustrations using PDFLaTeX, etc.
+\usepackage[caption=false]{subfig}% Support for small, `sub' figures and tables
+\usepackage[nolists,tablesfirst]{endfloat}% To `separate' figures and tables from text if required
+
+\usepackage[doublespacing]{setspace}% To produce a `double spaced' document if required
+\setlength\parindent{24pt}% To increase paragraph indentation when line spacing is doubled
+\setlength\bibindent{2em}% To increase hanging indent in bibliography when line spacing is doubled
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\bfseries\Large}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\bfseries\itshape\large}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\itshape\normalsize}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[runin]
+  {\bfseries\itshape}{}{}{}[.]  
+\titlespacing{\paragraph}
+  {0pt}{*1}{1em} 
+\titleformat{\subparagraph}[runin]
+  {\itshape}{}{}{}[.]
+
+\titlespacing{\subparagraph}
+  {0pt}{*1}{1em}
+  
+\usepackage{booktabs,tabularx,longtable,threeparttable}
+\usepackage{siunitx}       % nice numbers; optional
+\usepackage{xcolor}        % subtle row shading; optional
+\usepackage[most]{tcolorbox} % for Box 1
+\usepackage{lscape}        % for landscape table (optional)
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+% Compact column types
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{lipsum}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage{lineno}
+\usepackage[utf8]{inputenc} % safe for accents if using pdfLaTeX
+\usepackage{pgfplotstable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{prisma-flow-diagram} % prisma flow diagram support using prisma-flow-diagram.sty
+\usepackage{natbib}% Citation support using natbib.sty
+\bibpunct[, ]{(}{)}{;}{a}{}{,}% Citation support using natbib.sty
+\renewcommand\bibfont{\fontsize{10}{12}\selectfont}% Bibliography support using natbib.sty
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage{adjustbox}
+
+\theoremstyle{plain}% Theorem-like structures provided by amsthm.sty
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{notation}{Notation}
+
+\begin{document}
+\linenumbers
+
+\articletype{REVIEW PAPER}% Specify the article type or omit as appropriate
+
+\title{Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems}
+
+\author{
+\name{Rosalia Jaffray\thanks{CONTACT R. Jaffray. Email: rjaffray@student.ubc.ca}, Kathleen Coupland, Gregory Paradis}
+\affil{Forest Resources and Ecosystem Services Hub (FRESH), Faculty of Forestry, University of British Columbia, Vancouver, Canada}
+}
+\maketitle
+
+\begin{abstract}
+Sustainable forest management relies on effective operational planning to ensure that harvesting practices support long-term objectives.  Operations research methods have largely been used to support operational decision-making in forest harvest planning but the broader strengths, limitations and barriers to adoption remain unclear. This review addresses this gap by synthesizing existing research on operational planning tools for forest harvesting. Using PRISMA protocols, we conducted systematic searches in Scopus and Web of Science and identified 23 peer-reviewed studies published between 2005 and 2024. The included studies employed diverse approaches across geographic regions, most commonly being mixed-integer programming and geographic information systems (GIS). Results show that while these models provide valuable insights and demonstrate technical expertise, they are often hard-coded to specific sites, lack reproducibility and are rarely open-source. Developing modular, transparent and user-centric tools could strengthen the existing connection between research and practice, enabling forest planners to manage uncertainty and improve efficiency while aligning with broader sustainability goals. Our findings highlight the importance of designing adaptable frameworks that embed site-specificity as a structural element rather than a limitation. We synthesize findings into a practitioner checklist, covering inputs, constraints, solution approach, validation, user experience and openness to guide tool design and evaluation.
+\end{abstract}
+
+\begin{keywords}
+Systematic review; forest operational planning; optimization; simulation; decision support; scheduling.
+\end{keywords}
+
+\section{Introduction}
+Sustainable forest management (SFM) is critical to ensure that forests provide social, economic and environmental benefits for generations to come. Forest management planning is often presented in three hierarchical planning levels: strategic, tactical and operational. Strategic objectives like sustained yield and climate resilience are planned in terms of hundreds of years but the success of achieving these objectives depends on the day-to-day operational decisions and actions that occur in the forest. Sustainable forest operations are the day-to-day steps and processes that can implement strategic long-term forest management goals \citep{marchi2018sustainable}. Operational planning and scheduling determines when, where and how these operations are carried out \citep{bettinger2016forest}. Good operational planning aligns these processes with long-term sustainability targets to ensure that short-term actions do not compromise long-term goals. However, poor operational planning can compromise strong strategic plans, affecting all three pillars of sustainability \citep{schweier2019sustainability}. Effective operational planning must account for the ecological and social components of sustainability, as poor planning can lead to environmental degradation, loss of biodiversity and negative social impacts within the communities that depend on these forests \citep{tampekis2024conceptualizing}.  Consequences can include reduced yields, uneven timber flow, higher costs and emissions, environmental damage, loss of certification and erosion of public trust. Strong sustainable forest operations and planning are critical for achieving SFM in practice as these decisions have immediate cost and sustainability impacts \citep{davis1993decision}. 
+
+The scope and complexity of forest operational planning has evolved alongside advances in forest operations technology and computational capabilities \citep{heinimann2007forest}. Early approaches supported motor-manual operations with pencil-and-paper planning. The transition and adoption of mechanized forest harvesting practices as well as improved road infrastructure increased operational capacity and productivity but also increased the scope of planning, requiring more advanced modelling approaches. These advances as well as changes in societal values around forest management have added complexity to decision-making and modern operational planning must now account for a wider range of environmental, economic and logistical factors than in the past \citep{brown2020progression}. Shifting trends in objective functions, model types and the embrace of multi-criteria decision analysis tools reflect the evolution of forest operational planning, moving from sustained-yield timber-centric goals towards more complex, spatially-explicit and ecosystem-based objectives, and the value of these tools in assessing planning effort viability \citep{labarre2025improve}. These developments have also been supported by the increase in computational power and increasingly sophisticated models and data collection processes, which expands the information available to decision-makers during planning \citep{janova2024role}. Technology advancements have increased the level of spatial and temporal data available, expanding the granularity of decisions that can be made and supported. 
+
+As these changes have occurred across forest operations and its planning, operations research (OR) has shown to be a continued and effective means of tackling these complex decision-making processes. Operations research (OR) methods to support decision-making in forestry are commonly used because they are closely matched with the business decisions needed in forestry \citep{ronnqvist2023fifty}. These methods support planners across the different planning levels in evaluating alternative management strategies, improve resource allocation and reduce costs, as demonstrated in landscape-level applications such as Quebec's provincial forest planning system \citep{beaudoin2017quebec}. There are still challenges though. \citet{ronnqvist2015operations} describes the open problems forestry faces such as integrating harvesting and transportation decisions, handling uncertainty in operational conditions and ensuring that the models are both operationally and computationally feasible. Recent work like \citet{audy2023planning} has investigated the timber transportation planning component of these problems but moving a step earlier in the planning process, operational harvest decision-making systems aren't as systematically examined. 
+
+This review aims to address that gap by conducting a systematic review of optimization and simulation tools for operational-level harvesting planning and decision support. For the scope of this review, operational planning refers to sub-annual (one year or less) decision-making that determines when, where and how harvesting happens \citep{weintraub1991hierarchical}. We consider choices across multiple operational scales, from individual machines to broader operating areas or districts, including how to deploy and coordinate equipment and crews, sequence and schedule work, plan access and landings and adjust plans as conditions change. Our emphasis is on optimization, simulation and other decision-support system approaches that use operational data to guide action, rather than stand-alone productivity studies or longer-term strategic models. Our objectives are to synthesize the current state of research in this area, identify key strengths and recurring attributes of existing operations researched-based methods, and highlight limitations and opportunities for innovation. We aim to inform both researchers developing future planning models and forest practitioners seeking to improve their operations. 
+
+The structure of the review is as follows. Section 2 describes the systematic review method. Section 3 presents the results, which are discussed in Section 4. Section 5 concludes with recommendations for advancing forest operational planning.
+
+\section{Materials and Methods}
+\subsection{Systematic Review}
+A systematic review is defined as an explicit, reproducible method that uses pre-defined search terms to collect, synthesize and analyze available studies to answer specific research questions \citep{lasserson2019starting,ahn2018introduction}. This systematic review was guided by the Cochrane Handbook for Systematic Reviews and Interventions \citet{chandler2019cochrane} and was reported on using the Preferred Reporting Items for Systematic Reviews and Meta-Analyses (PRISMA) (\citet{page2021prisma}) reporting guidelines. This protocol uses detailed checklists to guide the systematic review process to support overarching objectives of accountability, transparency and reproducibility of the study \citep{page2021prisma}. The movement of studies through the stages of study identification, screening, eligibility and inclusion are documented using the PRISMA workflow \autoref{fig:prisma_workflow}.
+
+\begin{figure}[h]
+\resizebox{\textwidth}{!}{
+\prismaflowstart
+
+% Nodes at the top
+\prismaflownode{n1a}{left=of tc}{Records identified through database searching (n = 72)}{};
+\prismaflownode{n1b}{right=of tc}{Additional records identified through other sources (n = 0)}{};
+\prismaflownode{n2}{below=of tc |- n1a.south}{Records after duplicates removed (n = 51)}{n1a};
+\prismaflowarrow{n1b}{n2};
+
+% Screening Phase
+\prismaflownode{n3}{below=of n2}{Records screened (n = 51)}{n2};
+\prismaflownode{n3r}{right=of n3}{Records irrelevant (n = 23)}{};
+\prismaflowarrow{n3}{n3r};
+
+% Eligibility Phase
+\prismaflownode{n4}{below=of n3}{Full-text articles assessed for eligibility (n = 28)}{n3};
+\prismaflownode{n4r}{right=of n4}{Full-text articles excluded, with reasons (n = 5) \\ - Review Paper (n = 2) \\ - Not in English (n = 1) \\ - No modeling (n = 2)}{};
+\prismaflowarrow{n4}{n4r};
+
+% Inclusion Phase
+\prismaflownode{n5}{below=of n4}{Studies included (n = 23)}{n4};
+\prismaflownode{n6}{below=of n5}{Studies included in quantitative synthesis (descriptive statistics)}{n5};
+
+% Labels
+\prismalabel{1.3*\mh}{n1a.west}{Identification};
+\prismalabel{1.3*\mh}{n1a.west |- {$(n2)!0.6!(n3)$}}{Screening};
+\prismalabel{1.3*\mh}{n1a.west |- {$(n4)!0.2!(n5)$}}{Eligibility};
+\prismalabel{1.3*\mh}{n1a.west |- n6}{Included};
+
+\prismaflowend
+}
+\caption{Workflow outlining movement of studies through selection process, adapted from PRISMA 2021 guidelines}
+\label{fig:prisma_workflow}
+\end{figure}
+
+\subsection{Search Method}
+This systematic review included peer-reviewed, scientific journal articles hosted within the Scopus and Clarivate Analytics Web of Science (WOS) databases. These databases were chosen because of ease of access and wide range of represented journals. We acknowledge the importance of other forms of publications like conference proceedings, gray literature and theses and the valuable information they provide on this topic. However, we chose to exclude everything but peer-reviewed journal articles to increase reproducibility and minimize bias from double-counting results. The data selected for inclusion was informed by the Cochrane Handbook for Systematic Reviews Interventions (Table 7.3.a: Checklist of items to consider in data collection) \citet{chandler2019cochrane}, with adaptations necessary for the forest operations context. The inclusion criteria focused on studies that examined operational forest planning tools or models. The studies addressed operational time frames (i.e. planning horizons of one year or less) or had an undefined planning horizon. Eligible studies employed methods such as optimization, simulation, decision support systems or other modeling tools aimed at supporting decision-making. No restrictions were placed on geographic location or publication date. Despite ongoing technological advances and differences in policies and operational environments, the fundamental mathematical approaches underlying forest operational planning are largely consistent over time and space. The search was limited to  articles published in English. Studies that had limited focuses on bucking decisions, growth and yield modeling and timber transportation were excluded. Initial and iterative scoping searches were conducted when developing each of the database search strings.  Final queries conducted on June 9th, 2025 yielded 34 results for Scopus and 38 for Web of Science. On September 2nd, 2025, we repeated our key searches in Google Scholar. No additional eligible peer-reviewed journal articles were found. Items encountered were theses, conference proceedings, or duplicates so PRISMA-recorded `other sources' remains zero. 
+
+In Scopus, we searched TITLE-ABS-KEY for the conjunction harvest AND operation and combined this with any of (movement OR location OR scheduling OR allocation), (program OR design OR model OR decision), (forest OR wood OR timber), and (machine OR equipment OR worker). We excluded records containing (bucking OR productivity OR efficiency). Results were filtered for English and document type of article. Truncation captured word variants (e.g., harvest, harvesting; program, programming).
+
+In the Web of Science Core Collection, we queried All Fields for harvest AND operation, and Topic for any of (movement OR location OR scheduling OR allocation), (machine OR equipment OR worker), (program OR model OR design OR decision), and (forest OR wood OR timber), while excluding Topic terms (bucking OR productivity OR efficiency). Results were filtered for English and document type of article. Truncation captured word variants (e.g., harvest, harvesting; program, programming).
+
+The full query strings are available in the Appendix (\autoref{appendix:criteria}). 
+
+\subsection{Search Outcomes}
+Queries for each database were downloaded using .ris file format and uploaded into Covidence software. Covidence is a web-based screening platform for systematic reviews that allows for collaborative review processes and supports PRISMA protocol adoption \citep{covidence}. Covidence identified 21 studies as duplicates, and they were removed from the screening process. To ensure consistency in the screening process, two independent reviewers assessed the titles and abstracts of the retrieved studies against predefined eligibility criteria.  The reviewers classified each study as Yes, No or Maybe for inclusion based on the outlined inclusion and exclusion criteria, using the Covidence management platform. Disagreements were resolved by consensus. We quantified inter-reviewer reliability using Cohen’s $\kappa$, which corrects for agreement expected by chance given each reviewer’s inclusion/exclusion rates. This is preferred over simple percent agreement in imbalanced screening sets, where high raw agreement can arise trivially from both reviewers selecting ‘No’. We report $\kappa$ with 95\% confidence intervals at the title/abstract stage, alongside raw percent agreement and each reviewer’s decision proportions. Following the title and abstract screening, full-text reviews were conducted to confirm the relevance of these studies against the outlined inclusion and exclusion criteria. At the full-text stage (n=28), one reviewer conducted the primary screening, and a secondary reviewer independently verified all inclusion/exclusion decisions as a quality control measure. Any discrepancies or uncertainties flagged during verification were discussed and resolved by consensus. This approach is consistent with recommendations for transparent and replicable coding practices in resource-intensive systematic reviews \citep{belur2021interrater}. Our search of Scopus and Web of Science returned 72 records, with no additional sources identified elsewhere. After removing duplicates, 51 unique articles remained for title and abstract screening. We excluded 23 as irrelevant, leaving 28 for full-text review. Five full texts were excluded, including two review papers, one non-English article, and two studies without a modeling component. In total, 23 studies met the inclusion criteria and were retained for synthesis, and all 23 were included in the descriptive quantitative analysis. The full-text review was completed on June 11th, 2025 and 23 studies were retained.  
+
+\subsection{Data Extraction}
+Each reference was subsequently imported into Mendeley Reference Manager \citep{mendeley}. A database using a tabular format was created to organize all necessary information for analyzing the included studies and findings of the systematic review. Key information extracted included the study design, type of modeling and solution approaches used, planning horizon, geographic location, availability of model and reproducibility. Key strengths, limitations and gaps were identified across the studies with an emphasis on how findings could improve future model development and practical implementation in forest operational planning. In line with PRISMA transparency, we note that although we critically analyzed all included studies and synthesized results across multiple dimensions, no formal study quality or risk of bias assessment tool was applied, as our review focused on descriptive synthesis rather than evaluation of intervention effects.
+
+\subsection{Data Processing and Analysis}
+We used the bibliometrix package \citep{bibliometrix} and associated biblioshiny app in RStudio \citep{rstudio} to produce descriptive statistics on the dataset. Results are presented qualitatively to describe the necessary components of the models, their applications and limitations as presented in their studies. The data was synthesized narratively, with studies grouped according to main themes. We used ChatGPT (OpenAI, GPT-5 Thinking) to assist with coding during data processing and analysis and improve code readability. All code and outputs were independently reviewed and verified by the authors who take full responsibility for the integrity and accuracy of the work. 
+
+\subsection{Data Availability}
+The study-level extraction table will be deposited in an open repository (OSF) under a CC BY 4.0 license (DOI link). The permanent DOI will be replaced at proof. 
+
+\section{Results}
+A total of 23 studies were selected for detailed analysis in this systematic review of forest harvesting and operational planning models and decision-support tools. These studies were published between 2005 and 2024, with an average document age of 7.65 years. Although the search strategy did not include temporal restrictions, all included studies fell within the past 20 years. There is an observable increase in publications over time, particularly after 2020 with the highest number of publications in 2023 (n=8). However, given the small numbers and uneven year coverage, no formal statistical test of significance was conducted . The most frequently used keywords are "optimization" (n=5) and "system" (n=3). 
+
+\subsection{Inter-Rater Reliability}
+Two reviewers independently screened records. Of the 51 articles assessed during the title and abstract screening phase, both reviewers agreed on 44 instances (24 for inclusion, 20 for exclusion). Disagreement occurred in 7 cases (6 one way, 1 the other). The observed agreement was 86.3\%, while the expected-by-chance agreement due to chance was 49.8\%. The resulting Cohen's Kappa coefficient was 0.726 with a 95\% confidence interval of 0.538 to 0.915, indicating substantial agreement between viewers \citep{landis1977measurement}. This consistency suggests a replicable study selection process. 
+
+\begin{table}[h!]
+\centering
+\caption{Inter-rater agreement between reviewers during abstract screening}
+\label{tab:interrater}
+\begin{tabular}{lccc}
+\hline
+\textbf{Reviewer A \textbackslash\ Reviewer B} & \textbf{Yes} & \textbf{No} & \textbf{Row Totals} \\
+\hline
+\textbf{Yes}  & 24  & 6   & 30 \\
+\textbf{No}   & 1   & 20  & 21 \\
+\textbf{Column Totals} & 25  & 26  & 51 \\
+\hline
+\end{tabular}
+
+\vspace{1em}
+
+\begin{tabular}{lc}
+\textbf{Metric} & \textbf{Value} \\
+\hline
+Observed Agreement ($P_o$)       & 0.862 \\
+Expected Agreement ($P_e$)       & 0.498 \\
+Cohen’s Kappa ($\kappa$)         & 0.726 \\
+95\% Confidence Interval         & 0.538--0.915 \\
+Interpretation                   & Substantial agreement \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Citations and Authorship}
+The included papers were authored by 69 unique authors from 10 countries. When examining country of authorship, the most common affiliations were Canada (n=10), Sweden (n=10) and the USA (n=7), followed by Brazil (n=6), Chile (n=4), and Iran (n=4). Approximately 61\% (60.87\%) of articles involved international co-authorship. Several European countries (Austria, Germany, Norway, Portugal, Slovakia, Slovenia, and Switzerland) each contributed a single study through authorship. It should be noted that authorship country did not equate to study location. 
+
+With respect to first authorship, all but four authors contributed a single paper; Ezzati, Arora, Zamora-Cristales and Li each contributed two papers. The total number of citations of all papers included in the systematic review is 339 citations. The countries with the most citations are the USA (n=90) and Chile (n=80), followed by Sweden (n=71) and Iran (n=45). The paper with the most citations to date is Epstein et al.’s (2006) study that presented a \textit{Combinatorial Heuristic Approach for Solving Real-Size Machinery Location and Road Design Problems in Forestry Planning} with 59 total citations. 
+
+The studies varied in terms of model type and solution, planning scope, data sources, objectives and reproducibility.
+
+\subsection{Model Type and Solution}
+A range of model types were presented within the review. To simplify, we grouped methods by how decisions are made and used. Each study is assigned one primary class, with secondary tags if needed:
+\begin{enumerate}
+    \item Math programming (MIP, IP, MP): optimization models solved with exact solvers or custom decomposition 
+    \item Simulation: discrete-event/agent or process simulations; optionally hybridized with optimization for scenario testing
+    \item GIS/Spatial DSS: GIS-centric decision support to not only visualize but also solve
+    \item Artificial intelligence and machine learning (AI/ML) and Computer Vision: machine learning or computer vision for perception/prediction in workflows
+    \item Statistical/analytical: closed-form, econometric or probabilistic models 
+\end{enumerate}
+
+Under this scheme, the 23 studies are distributed. Eleven models employed mixed-integer linear programming (MIP) or integer programming models (IP) \citep{Corner2005, Ezzati2015, Arora2023a, Arora2023b, Bredström2010, Viana2023, Zamora-Cristales2013, Legües2007, Epstein2006, Jonsson2023, deLima2011} (\autoref{fig:summary}). Where planning horizons have been defined (n=8), they ranged from two hours (material reception logistics in \citet{Marques2014}) to one year (annual harvesting allocation in \citet{Bredström2010}). Only one paper \citep{Arora2023a} presented a rolling-horizon approach. Solution approaches frequently used commercial solvers such as CPLEX or LINDO (n=8), while some studies employed algorithms, heuristic or metaheuristic methods (n=8). Three models employed simulation approaches \citep{Zamora-Cristales2013,Zamora-Cristales2015, Rukomojnikov2024} and \citet{Marques2014} employed both simulation and optimization in their model. Two papers employed statistical or analytical approaches. Five models directly employed Geographic Information Systems (GIS) in their model \citep{deLima2011, Epstein2006, Labelle2018, Shabani2020, Phelps2021} while the remaining works (n = 18) applied GIS primarily for spatial data presentation, dataset validation or visualization. GIS is the only identified user interface with the exception of \citet{Legües2007} and \citet{Marques2014} who presented prototype DSS/GUIs.
+
+\subsection{Planning Scope}
+Differences in scope of operational planning was evident. Four papers focused on individual machine behaviour while five papers included machine interactions as components of their models. Although models focused exclusively on log transportation and logistics were excluded, five models integrated harvesting and transport within a single model or decision-support system. Across the included studies, there was substantial variation in both the number of machines and the number of blocks used for model analysis. For machines and blocks, 16 of the 23 studies had discrete counts. The number of machines assessed ranged from 1 to 135, with a median of 3 (IQR is 45). While most studies reported small counts, the right tail is driven by outliers 120 and 135. The most frequent machine counts were 1 (n=4) and 4 (n=3). In addition, machine counts for seven models were either undefined or not applicable. The number of blocks assessed ranged from 1 to 1044, with a median of 4 (IQR is 9). Similarly to the number of machines, two higher values of 968 and 1044 contributed to a right-skewed distribution. The most frequent block counts were 1 (n=5) and 30 (n=2). One study presented itself as landscape-level, rather than providing a discrete value \citep{Ezzati2016}. In addition, block counts for seven models were either undefined or not applicable.
+
+\subsection{Data Sources}
+Most studies (n = 17) were developed and tested using real-world case studies (\autoref{fig:summary}). These case studies represented multiple forest types, including boreal, hardwood, coastal and mixed forests. There was a notable presence of various plantation types including eucalyptus and pine plantations (n=4), as well as a heavy presence of boreal forest types (n=6). The most frequent study regions were Sweden, Canada, USA, Iran and Chile, with smaller contributions (n=1) from New Zealand, Uruguay, Portugal, Brazil, Poland, and Finland. One paper did not specify a location. 
+
+Empirical operational data (site-specific data) was used in works such as \citet{Zamora-Cristales2013} and \citet{Phelps2021}, whereas others used synthetic data for scalability and robustness testing (e.g. \citet{Jonsson2023}). Of the 23 studies presented, four (\citet{Corner2005}, \citet{Bredström2010}, \citet{Rukomojnikov2024}, \citet{Li2021}) identified their models as general.
+
+\subsection{Objectives}
+Of the 23 studies assessed, cost was the most dominant objective specified (n = 10). Time and downtime (n = 2) were also common while other objectives like discrepancies between log locations \citep{Li2023} and damage caused by timber felling \citep{Shabani2020} were specific to individual models presented (\autoref{fig:summary}). 
+
+\subsection{Reproducibility}
+Explicit validation was not reported in our extracted set. No reviewed model presented fully open-source artifacts however, one publication \citep{Viana2023} provided data publicly on GitHub (see Appendix, \autoref{appendix:artifacts}. This includes full parameter values for the case study including contractors and harvesting sites. Reporting on deployability is limited: several articles reference prototypes or GIS workflows but packages and reproducible pipelines are generally absent. 
+
+% Preamble (add if needed)
+% \usepackage{tikz}
+% \usepackage{pgfplots}
+% \pgfplotsset{compat=1.18}
+% \usepgfplotslibrary{groupplots}
+% \usepackage{adjustbox}
+
+\begin{figure*}[!t]
+\centering
+\adjustbox{max width=\textwidth, max totalheight=0.9\textheight}{
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 2, horizontal sep=30pt, vertical sep=90pt}, % <-- more space between rows
+  grid=major, grid style={dashed, black!20},
+  axis line style={black!50},
+  tick style={black!60},
+  tick label style={font=\scriptsize, text=black!85},
+  label style={font=\scriptsize, text=black!85},
+  title style={font=\footnotesize, text=black!85, yshift=-1pt},
+  xlabel style={yshift=6pt},           % <-- pull x-axis labels a bit down
+  ylabel near ticks, xlabel near ticks,
+  yminorticks=false, xminorticks=false,
+  x tick label style={rotate=45, anchor=east} % diagonal labels
+]
+
+% ===== (a) Objectives — 3 gray series =====
+\nextgroupplot[
+  width=0.485\textwidth, height=0.38\textwidth,
+  ybar, bar width=6pt,
+  title={(a) By identified model objectives},
+  ylabel={\# Studies},
+  symbolic x coords={Cost,Tdown,TransCost,Discrep,Damage,Volume,Effectiveness,Other},
+  xtick=data,
+  xticklabels={Cost,Time/Downtime,Transport/Variable Cost,Discrepancy,Damage,Volume,Effectiveness,Other},
+  ymin=0, ymax=11,
+  legend style={at={(0.98,0.98)}, anchor=north east, font=\scriptsize, nodes={inner sep=2pt}},
+  legend cell align={left}
+]
+\addplot+[ybar, fill=black!75, draw=black!75] coordinates {(Cost,10)(Tdown,2)(TransCost,3)(Discrep,1)(Damage,1)(Volume,0)(Effectiveness,0)(Other,0)};
+\addplot+[ybar, fill=black!45, draw=black!45] coordinates {(Cost,0)(Tdown,0)(TransCost,0)(Discrep,0)(Damage,0)(Volume,1)(Effectiveness,1)(Other,0)};
+\addplot+[ybar, fill=black!20, draw=black!20] coordinates {(Cost,0)(Tdown,0)(TransCost,0)(Discrep,0)(Damage,0)(Volume,0)(Effectiveness,0)(Other,6)};
+\legend{Minimize, Maximize, Other}
+
+% ===== (b) Model type =====
+\nextgroupplot[
+  width=0.485\textwidth, height=0.38\textwidth,
+  ybar, bar width=6pt,
+  title={(b) By model type},
+  symbolic x coords={MPOpt,Simulation,GIS,AI_CV,Statistical},
+  xtick=data,
+  xticklabels={Math Programming,Simulation,GIS/Spatial DSS,AI/ML \& Comp. Vision,Statistical/Analytical},
+  ymin=0, enlarge x limits=0.04,
+  nodes near coords={\scriptsize},
+  every node near coord/.append style={text=black!85}
+]
+\addplot+[ybar, fill=black!60, draw=black!60] coordinates {(MPOpt,11)(Simulation,4)(GIS,4)(AI_CV,3)(Statistical,2)};
+
+% ===== (c) Data type =====
+\nextgroupplot[
+  width=0.485\textwidth, height=0.34\textwidth,
+  ybar, bar width=10pt,
+  title={(c) By data type},
+  ylabel={\# Studies},
+  symbolic x coords={Case,Empirical,Synthetic,Sampling,Undefined},
+  xtick=data,
+  xticklabels={Case study*,Empirical,Synthetic,Sampling/Mapping,Undefined},
+  ymin=0, enlarge x limits=0.06,
+  nodes near coords={\scriptsize}
+]
+\addplot+[ybar, fill=black!60, draw=black!60] coordinates {(Case,17)(Empirical,3)(Synthetic,1)(Sampling,1)(Undefined,1)};
+
+% ===== (d) Publication year =====
+\nextgroupplot[
+  width=0.485\textwidth, height=0.34\textwidth,
+  ybar, bar width=4pt,
+  title={(d) By publication year},
+  symbolic x coords={2005,2006,2007,2010,2011,2013,2014,2015,2016,2018,2019,2020,2021,2023,2024},
+  xtick=data,
+  ymin=0, enlarge x limits=0.02
+]
+\addplot+[ybar, fill=black!60, draw=black!60] coordinates {
+ (2005,1) (2006,1) (2007,1) (2010,1) (2011,1) (2013,1) (2014,1) (2015,2)
+ (2016,1) (2018,1) (2019,1) (2020,1) (2021,4) (2023,8) (2024,2)
+};
+
+\end{groupplot}
+\end{tikzpicture}
+}
+\caption{Summary of studies by (a) model objectives, (b) model type, (c) data type, and (d) publication year. In (c), “Case study*” includes comparison, realistic scenario, and validation variants.}
+\label{fig:summary}
+\end{figure*}
+
+\subsection{Synopsis of Results}
+The deployment-relevant information is summarized below:
+\begin{itemize}
+    \item \textbf{Primary model type counts:} math programming 11; simulation 4; spatial DSS/GIS 3; AI/ML 3; analytical/statistical 2.
+    \item \textbf{Solution styles:} uses commercial exact solvers 8; heuristic/meta-heuristic 8; simulation/analytical without optimality claims 7. 
+    \item \textbf{{Interfaces:}} prototype DSS/GUI explicitly mentioned in 2 studies \citep{Legües2007, Marques2014}; GIS workflow UIs in some studies; otherwise not recorded. 
+    \item \textbf{Independent validation (separate test data or third-party replication):} 0 explicitly reported in the extracted set.
+    \item \textbf{Site-specific parameters required:} at least 19/23; \textit{general} models declared in 4/23.
+    \item \textbf{Open artifacts:} open code 0/23; public datasets 1/23 \citep{Viana2023}; parameter sets disclosed inline but no machine-readable in several case studies (few artifacts beyond PDFs). 
+\end{itemize}
+
+\section{Discussion}
+This paper systematically explores the available literature on forest operational planning models and synthesizes the work into design guidelines for operational tool development. We translated recurring findings into practical recommendations that can support the realities of forest operational planning. The definition of 'forest operational planning' varies across the literature, which results in a wide range of models and tools. All with the goal to improve decision-making, these models function at different levels from an individual machine-level, to machine-to-machine interactions, to scheduling operations across multiple cut blocks. Across these levels, studies converge on three recurring themes: (i) forest operations are inherently site-specific, (ii) feasibility and agility often matter more in practice than mathematical optimality and (iii) clear, open tools help support managers in their decision-making. In this discussion, we will first present on common patterns identified in the geographic relationships and search terms of this systematic review before presenting a three-part evaluation framework to support both developers and users of forest operational planning models. The framework is organized around three key stages:
+\begin{itemize}
+    \item 1. Model Design or Selection
+    \item 2. Model Application and Use
+    \item 3. Open-Source Solutions
+\end{itemize}
+For each stage, the findings are organized by themes. For each theme, we highlight key components, limitations and guiding questions that designers or users can ask themselves when developing, selecting or applying forest operational planning models. These guiding questions function as a practical evaluation checklist to help ensure that tools are accessible to intended users and operationally feasible and usable in the real world. In short, the framework synthesizes current practice and offers a decision-support tool for improving accessibility, agility and feasibility of forest operational planning models. 
+
+\subsection{Systematic Review Findings}
+\subsubsection{Geographic Relationships}
+The studies included in this systematic review were conducted across a wide range of countries. When comparing study location versus countries of authorship, study sites appeared more concentrated in a smaller set of countries whereas authorship was more internationally distributed. Canada and Sweden dominate in both countries of authorship and study sites. USA also appears strongly in both categories, although slightly more in authorship than study location. Interestingly, Brazil contributes high authorship but only is represented in one study site, suggesting that Brazilian researchers are contributing internationally to studies conducted elsewhere. In contrast, Iran and Chile appear more prominently as study sites than with authorship affiliation, reinforcing the cross-border collaboration in this field. This is heightened with several European countries that have affiliated authorship but no study sites listed. Overall, this indicates cross-border collaboration with certain countries providing both infrastructure and personnel, while others primarily offer scholarly support.
+
+Unsurprisingly, the forest types represented in the reviewed materials are consistent with the geographic regions of study (i.e. the Scandinavian research is done on Boreal and the South American studies is done on plantations). Based on the geographic region and forest type specified in the model, different operational environment characteristics have been hard-coded into the model making it specific to that region or even as specific as that case study. As noted in \citet{venanzi2023smart}, different countries have different variability in forestry contexts. The USA for example has high variability whereas Chilean forestry is dominated by plantations. The presence of some geographies over others can also be explained by where the forest operations tend to be. There is higher adoption of technologies where those technologies meet the operational constraints of the terrain of that area.
+
+\subsubsection{Search Terms}
+Interestingly, the search terms used in this systematic review did not yield any results published earlier than 2005. It can be hypothesized that the search criteria excluded earlier papers because of changes in technology or terminology in the field. GIS software maturing in the early 2000s \citep{grigolato2017gis} and surges in OR popularity \citep{ronnqvist2023fifty} as well as a decrease in computer costs may have increased papers with these search terms in this post-2005 timeline. It could also be likely that the search terms are more aligned with the terminology used nowadays whereas more basic logistics studies may be excluded using these terms. For example, there was a notable increase in the use of the terms optimization and systems in keywords, titles and abstracts over time \autoref{fig:keyword}, which could support the shift towards more computationally advanced approaches in forest operations modeling. The emergence and increasing prevalence of the word <system and optimization>, in line with the network paradigm presented in the \citet{heinimann2007forest} as the ongoing phase of development in forest operations engineering and some working to fill the gap Heinimann identified in mathematical models that need to link optimization models to on-the-ground conditions by making them spatially explicit. More GIS shows alignment with spatially-explicit modeling as called for by \citet{heinimann2007forest}. While the standards and consistent modeling remains basically the same, the computational capabilities have advanced and may be more pressing in forest operational planning terminology. We see a similar trend in the post-2020 included articles with the incorporation of technology advancements like artificial intelligence (AI), machine learning (ML), and real-time sensing.
+
+\subsubsection{Study Limitations}
+The databases searched required institutional access, which presents a significant limitation to forestry practitioners who may not have access to these resources. Although many of the articles included were open-access, the accessibility of scientific literature remains a challenge for practical implementation. \citet{guldin2021systematic} highlighted similar concerns in their review of small domain estimation research, underscoring disparity of access between researchers and practitioners. The review was restricted to journal articles written in English, potentially excluding relevant literature published in other languages. This could result in a bias towards research from English-speaking countries, which may leave out findings that would be helpful in a global forestry context. To mitigate potential biases in data screening and extraction, a consensus-based approach was used. Clear documentation outlined the workflow of the screening process. Two reviewers independently reviewed all titles and abstracts with high inter-rater reliability statistics. We did not calculate inter-rater reliability statistics at the full-text stage because our process involved verification rather than independent screening. In the full-text review stage, a primary reviewer screened full-texts and the secondary reviewer verified these decisions as a quality assurance measure. As emphasized in \citet{belur2021interrater}, inter-rater reliability is influenced by human factors including prior knowledge and fatigue. We acknowledge that some reviewer discretion is inherent in systematic reviewing and have transparently reported our processes to support confidence in our findings. The nicheness of the topic could explain any directional bias, given the limited set of articles. However, the breadth and depth of literature covered here is likely sufficient to provide insights.This review did not apply a formal quality appraisal or risk of bias tool, which limits the ability to assess methodological rigor across studies. However, this decision was aligned with the descriptive aims of the review, which prioritized mapping themes, modeling characteristics, and research trends over evaluating intervention effectiveness.
+
+\subsection{Model Design or Selection}
+When developing or selecting a forest operational planning model, the first priority is to ensure that the model's intended outputs are aligned with the operational realities and needs of the user. The guiding questions in this first stage are focused on evaluating the fit between model design and user needs. 
+
+\subsubsection{Planning Scope}
+Forest operations are inherently site-specific because unlike standardized industrial processes, this work depends heavily on the natural environment, which varies widely across sites. Operations must be planned and implemented with careful consideration of local conditions to balance productivity, cost, and environmental sustainability \citep{bettinger2016forest}. Depending on the goals and objectives within operational planning, different information is needed to guide decision-making. This has led to a wide range of tools and models being developed within operational planning that all target specific parts of this decision-making. Given this variability in granularity, this review captured a range of models and tools.  These function to improve decision-making across scales such as individual machine basis, machine-to-machine interactions and all the way to generalized block scheduling within an operational time frame. Even with their differences in granularity, however, in each of the papers the site-specific nature of forest operations is emphasized with each model tailored to the case in which it was developed. 
+
+\subsubsection{Individual Machine-Level}
+The operational environment, including site conditions, terrain and machine availability, is fundamental in shaping the planning scenario \citep{lahrsen2022key}. On an individual machine-level, these variables are translated into operational thresholds like slope limits and productivity parameters that define when, where and how machines can operate. With advancements in technologies and changes in forest equipment and increased support of automated processes on these machines (AI, obstacle detection, etc), there is an increased attention to individual machine behaviour and how it can be optimized to improve overall planning. In \citet{Prinz2021}, a detailed analysis of harvester performance illustrates how specific these operational thresholds can be, down to the saw blade. Each threshold can hold importance in maintaining environmentally-sound, safe, and economically-feasible operations. Deciding where to deploy equipment without considering the operational constraints and conditions of that area would bring significant risk to operations. The work of \citet{Epstein2006} and \citet{Labelle2018} support the idea that deployment and allocation decisions must be made with knowledge of individual site constraints, including physical constraints, infrastructure constraints and operational dynamics. \citet{Li2021} investigated obstacle detection for harvested forest land to assist operators in their work, utilizing new technology to improve one's knowledge of individual site constraints. Terrain is a critical component in this, being the focus of three included studies \citep{Ezzati2016, deLima2011, Shabani2020}. \citet{Shabani2020} used machine learning to develop maps that assess the susceptibility of different forest management areas to erosion and environmental impacts of harvesting. \citet{Ezzati2016} evaluated existing terrain conditions of forest management areas to find suitable areas for harvesting, and \citet{Phelps2021} that assesses and clarifies operability on steep slopes and poor soils for mechanized harvesting. This greater integration of terrain data also highlights the role in technological advancements to improve machine coordination \citep{venanzi2023smart}.
+
+\subsubsection{Machine Interactions}
+A number of studies have focused on machine-to-machine-level interactions, investigating how scheduling and coordination of individual machines affect productivity and cost. \citet{Corner2005} highlighted the importance of interchangeability of workers and equipment, as well as the influence of time lags on operational efficiency. \citet{Arora2023a,Arora2023b} demonstrate how sequencing constraints shape feasible harvesting schedules, using multiple machine assignments \citep{Arora2023a} and precedence relationships \citep{Arora2023b}. \citet{Viana2023} modeled groups of equipment as 'harvesting fronts' moving from block to block and demonstrated the value of joint planning between contractors to minimize idle time and cost. \citet{Bredström2010} focused on annual planning of harvesting resources in Sweden, handling a pretty large dataset and minimizing production, travel and relocation costs. These studies show that harvest productivity doesn't only depend on individual machine performance but also how machines interact with each other. This can also be expanded to how machines interact with other systems, like transportation, for example. Other studies have expanded their scope to focus on the interactions between the harvesting phase and the transportation phase, connecting forest operations into the broader supply chain. 
+
+\subsubsection{Integrated Harvesting and Transportation}
+The search criteria explicitly excluded models solely focused on timber transportation and log logistics. However, several of the included studies linked harvesting decisions with transportation and broader supply logistics, demonstrating the inter-dependencies between these planning stages \citep{santos2019mathematical}. In conventional timber transportation, \cite{Legües2007} examined the role of machine mobilization points in shaping truck-machine interactions, while \citet{Epstein2006} proposed simultaneous optimization of machine locations and road designs. \citet{Marques2014} used discrete-event simulation to test the impact of different harvesting scenarios on material reception at a sawmill. Their visualization and quick computation time provides a tangible solution to strengthening the connection between the planning and operations sides, allowing for quicker communication and response. 
+
+Integration is noted to be particularly complex for biomass supply chains, where variability in moisture content, weight, quantity and spatial distribution is greater than in conventional timber.  \citet{Zamora-Cristales2013} found that interference between grinders and trucks reduced utilization rates and increased costs (wait times making up up to 15 \% of grinding cost). Like \citet{Viana2023} in machine to machine interactions, \citet{Zamora-Cristales2013} reiterates the role of idle time as a key driver in increasing operational costs. Building off of these findings using modeled truck-machine interaction delays,  \citet{Zamora-Cristales2015} showed that integrating biomass processing and transportation decisions can lead to decent cost savings of 3 to 34 \% in Pacific Northwest operations. 
+
+These studies reinforce the value of linking operational decisions in harvesting with transportation logistics, as seen in broader reviews like \citet{audy2023planning}, focused on timber transportation. \citet{Labelle2018} provides a different avenue of integration, suggesting that silviculture should also be incorporated to improve and support more holistic planning to improve supply chain inter-dependencies. However, solidifying these connections are often difficult in practice given computational availability, disaggregation of decisions because of contractor bases or accessibility of tools. Challenges can also arise around interoperability especially when the supply chain itself isn't as clearly linked or connected or when the models themselves don't have aligned inputs and outputs. This can also be amplified by challenges in data availability throughout the system \citep{labarre2025improve}. This is also a recognized challenge when linking proprietary software together because of input/output alignment from different software which limits actual operational usability by forest decision-makers (i.e. logging contractors, forest professionals, etc). This challenge in interoperability poses a significant opportunity for future design, designing with interoperability in mind. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item Interoperability 
+    \begin{itemize}
+        \item What other models do you need to use? 
+        \item How well do they work with others?
+    \end{itemize}
+    \item What is the model's scope and horizon?
+    \begin{itemize}
+        \item  Do you need machine-level, machine interactions or block-level? 
+        \item How can you validate that the scope covers the real decisions being made? 
+        \item What is the planning horizon and time-steps?
+        \end{itemize}
+\end{itemize}
+
+\subsection{Model Application and Use}
+Once the model has been selected for use or has been developed, the challenge shifts to its application in operational environments. This stage is focused on the model's performance in practice and how accessible and usable they are for decision-makers. 
+
+\subsubsection{Generalized Models}
+Some models presented partial generalizability with specifics that made them applicable to similar sites and similar topography. \citet{Legües2007} and \citet{Epstein2006} show models that can be applied to similar sites with dynamic forest sectors and similar topography whereas,  Depending on the design of the model, this partial generalizability extends to different scopes. In \citet{Ezzati2016}, there is built-in flexibility for it to be applied to other operational systems.
+
+The Planex model, a system used to identify landing locations, design road construction and allocate machine locations across thousands of hectares of forested land, is presented by \citet{Epstein2006} and later, revisited by \citet{Legües2007} with alternative solution methods that emphasize machine location decisions and road/exit intersections. This model is applied to large-scale forest management areas and can be extended to regions with comparable infrastructure and terrain. Similarly, \citet{Ezzati2015}, \citet{Ezzati2016} and \citet{Phelps2021} proposed models presented with generalized applicability for mountainous terrain. In \citet{Phelps2021}, for example, their framework allows for different criteria to be swapped in or altered, allowing for more specific analysis of forest management in mountainous terrain. However, in \citet{Ezzati2015}, the model's application to hardwood forests in hard-coded into the model, which made it as \citet{contreras2011modeling} described, 'difficult' to adapt to conditions beyond its original hardwood case. These examples highlight the partial generalizability problem. Across different forest types and terrain, operational complexity can increase, making it difficult to apply generalized solutions that are operationally feasible. Models can often be framed as general but their assumptions and embedded parameters tie them to specific operational environments. Flexibility varies across models of this type but finding an operationally feasible solution requires at least some level of site specificity. 
+
+As highlighted by \citet{ronnqvist2015operations}, this variability complicates efforts to generalize forest operational planning models. However, it also reinforces the need to design models that embed flexibility and adaptability as structural features. With the models presented as 'general', we see the role of parameter flexibility in allowing these models to meet a variety of contexts. However, they cannot be applied to every context because they were designed for specific objectives and components of forest operations. There are some hard-coded assumptions within the model that allow them to meet their specific cases effectively. For example, \citet{Rukomojnikov2024} is designed for harvester productivity but if you were to apply it to different equipment types, the coefficients used would need changes. In the current format of the model, redesign would be required to make those changes. This is a noted lack of reproducibility, where models that are made to perform well at specific site and tailored conditions often have little reusable design built in.  Feasibility can also be measured via validation. For models calibrated and validated on one dataset, their applicability may be limited or not tested fully whereas if these could be robustly tested, there may be a stronger argument for applicability more generally. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item List of objectives and constraint plug-ins. 
+    \item What assumptions are acceptable to keep the model usable? 
+    \item What hard-coded assumptions can be replaced with localized parameters? 
+    \item Can constraints be adapted when infeasible solutions occur?
+    \item What evidence shows it transfers to similar operational environments? 
+    \item Develop a list of common operations situations for your operational environment.
+    \begin{itemize}
+        \item Test datasets for these environments.
+    \end{itemize}
+    \item How are spatial and topological relationships represented in the model? 
+\end{itemize}
+
+\subsubsection{Uncertainty} 
+Managing uncertainty is a critical part of designing flexible and durable operational plans. The operational environment is dynamic and decisions made in plans need to remain effective amid dynamic conditions (e.g. weather, equipment, workforce, site conditions) \citep{ulvdal2022uncertainty}. Uncertainty management is not a new component of forest operational planning and with or without mathematical models, the general and time-tested approach for this is re-planning regularly \citep{martell1998challenges}. This ability to pivot quickly instead of favoring a rigid but 'optimal' solution is a necessary strategy for ensuring feasibility of the operations. Most models use deterministic approaches for productivity and travel time (mobilization) despite these high levels of uncertainty \citep{Jonsson2023}. Some models, however, have integrated flexibility into their designs to support producing more operationally feasible outputs. \citet{Labelle2018} and \citet{Shabani2020} use both machine learning and optimization to support dynamic adjustment of parameters in real time. Combinatorial models such as \citet{Epstein2006} are essential for real-time machine tasking, particularly in multi-site harvesting systems \citep{sessions1989}. \citet{Zamora-Cristales2015} allows parameters like cost and productivity to vary to allow for easier adaptation to different cases or to test different scenarios. The reviewed studies highlight the emergence of flexibility, agility and uncertainty management as critical capabilities in forest operational planning tools. Many papers, in their discussions, focused on the broader conversation about usability of these models and the need to pivot quickly without losing efficiency. Having the ability to cater to this uncertainty and, as mentioned above, site-specificity within the framework reduces the need for significant reworking if and when critical parameters change as well as account for uncertainty. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item What inputs are uncertain? 
+    \item How is robustness represented in the model? 
+    \item How does the model account for uncertainty? 
+    \item What does the re-planning process look like for the model? 
+\end{itemize}
+
+\subsubsection{Data Quality}
+Forest planners are often working with incomplete or uncertain data \citep{Labelle2018} so the model needs to handle ambiguity, as well as uncertain weather patterns and dynamic site conditions that can quickly change the trajectory of operations. Spatial resolution and data quality may be a challenge \citep{Labelle2018, Shabani2020}. Data demands may exceed what is available in operational contexts. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item What data does the model need to run? 
+    \item What data and data quality do we have access to? 
+    \item What consistent data quality can we reach? 
+    \item What are the minimum viable inputs for the model to run? 
+    \item How can missing data be handled?
+    \item What input and output formats are required and available for use? 
+\end{itemize}
+
+\subsubsection{Computation and Processing Time}
+Feasible solutions are ones that can be realistically implemented given site conditions, resources and workforce/equipment constraints, whereas an optimal solution is one that mathematically achieves the minimized or maximized objective function. In many operational settings, feasibility is prioritized over mathematical optimality. Both \citet{Epstein2006} and \citet{Hosseini2023} used heuristics and simulation-based approaches as a means of generating practical solutions under real constraints, where exact optimization would have limited the solution. Where planning horizons have been defined (n=8), they ranged from two hours (material reception logistics in \citet{Marques2014}) to one year (annual harvesting allocation in \citet{Bredström2010}). In the one paper that included it, rolling-horizon \citep{Arora2023a} was explained as a means of reducing the computational complexity of the problem while maintaining operational feasibility. This is one approach in model development to keep the model operationally feasible while staying computationally reasonable. In \citet{Bredström2010}, an annual planning model is tested. 
+
+Many models explicitly frame themselves as decision-support systems (DSSs) and emphasize their role in supporting, rather than replacing human decision-making. These systems alongside multi-criteria decision analyses (MCDAs) are valuable in supporting managerial decisions with strong visualizations \citep{Marques2014} and their ability to improve one's capacity to evaluate or assess planning efforts more quickly \citep{seely2004application}. For example, \citet{Epstein2006} noted the value of exploring the solution space faster, allowing the forest manager to spend more time on analysis rather than generating maps. For a 1000 ha area, the model can produce multiple solutions with an average processing time of 15 minutes on a standard computer. This allows for testing of evaluation of alternative scenarios and assessment of the viability of different planning tools to decide machine location and road construction needed based on two heuristic solving approaches. \citet{Rukomojnikov2024} used simulation to investigate math regularities of harvester operations so that labor costs could be calculated quickly across multiple logging operations, again utilizing advances in technology to speed up the more time-consuming processes through automation. As presented in \citet{frayret2016introduction}, simulation tools can be an effective means in exploring agility in forest operational planning. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item What run-time, hardware is acceptable for operational use of the model? 
+    \item What computing capacity does our team have? Does it match the needs of the model? 
+    \item What modeling experience does our team? How may this impact the output and insights? 
+    \item what does the model require (time, computing capacity)?
+    \item How does the model find the solution? 
+\end{itemize}
+
+\subsubsection{Objectives and Multi-Criteria Trade-offs}
+The studies assessed in this systematic review largely reflect the traditional concerns that have been echoed in operational planning throughout time\citep{ronnqvist2023fifty}: efficiency, cost,  and feasibility while also adapting to emerging pressures and changes in the operational objectives (multiple objectives, digitization, climate change, biomass demand) \citep{labarre2025improve}. A core objective of minimized cost remained consistent across the studies, although occasionally phrased differently like reduced personnel resource allocation. Given that economic feasibility ultimately determines whether a solution can be adopted in practice, this objective remains prominent in operational planning models \citep{beaudoin2017quebec}. While cost generally makes the adoption decision for different plans, there are still other important objectives and criteria that can influence decisions, as seen in the need for multi-criteria decision analyses in forest operational planning. We also see the emerging work on readiness and safety \citep{Kozlowski2024, Li2021} that expands the decision space beyond scheduling. \citet{Kozlowski2024}, for example, uses predictive maintenance information so that schedules can be updated more readily. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item What objectives does the model solve for?
+    \item Does the model address multi-criteria trade-offs? 
+    \item How are the objectives weighted? How can the users change the weights of the objectives? 
+\end{itemize}
+
+\subsubsection{Operational Feasibility}
+We also see emphasized need for operational ‘realism’ (e.g. terrain, equipment constraints) to be integrated with optimization techniques. Optimization techniques are widely used in this field but operational feasibility is just as critical. Many studies emphasize the need for ‘feasible’ solutions rather than ‘optimal’ solutions.  Barriers may include mismatched data requirements and availability, limited training and computational resources. Model development can overcome some of these challenges, using increased interface between OR and planner as shown in \citet{Bredström2010} and \citet{Epstein2006} where it can emphasize the value of operationally feasibility, help expose model decisions that do not align with operational reality, and help adjust the outputs to become usable and useful insights. Alongside the technical math, the authors argue for the critical and iterative dialogues between the OR specialists and forest planners in order to translate this math into usable operational solutions. There is a need for alignment between models and the actual workflow of planners and foresters. This was attempted or achieved in different ways in the studies looked at. For example, in \citep{Zamora-Cristales2015} and \citep{Phelps2021}, there was a heavy use of case-study based validation to check and validate field applicability. \citet{Jonsson2023} expands Bredstr\"{o}m by contrasting different solution designs and stress-testing assumptions (e.g. initial team allocation, equipment availability) to further refine the operational feasibility of these solutions. 
+
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item What operational constraints might the math miss? How can we account for them? 
+    \item What is an acceptable level of error? 
+    \item How is feedback looped back into the model? 
+    \item What benchmarks define 'good' for a specific operational environment? 
+    \item What validity and feasibility checks are present within the model? 
+    \item What are the assumptions in the model? How are they audit-able for practitioners? 
+    \item What format are the outputs and how do they need to be translated to be usable for practitioners? 
+    \item What level of user expertise is assumed?
+\end{itemize}
+
+\subsection{Open-source Solutions}
+Open-source modular solutions, as proposed in related fields \citep{moon2014modularity}, could bridge the gap by combining adaptability with transparency and collaborative development.  With none of the reviewed papers presenting as open-source, this offers an opportunity for expansion. The increasing recognition that forest planning systems must be user-centric and transparent aligns well with the open source pathos and the broader conversations of open science and collaboration gaining traction in environmental management. These models and tools can enhance capacity without undermining experience and allow for faster, more comprehensive exploration of the solution space. Future work should focus on building open-source reproducible tools that can flexibly respond to changing conditions while supporting practitioners in their daily decision-making. Specifically, we plan to examine the validity and applicability of a generalized tool for machine scheduling in forest operational planning. Aligning similar strategies employed in a strategic forest planning level model by \citet{nguyen2022prism}, forest operational planning models could benefit from open licensing, modular subsystems and the adoption of open-source technology as a means of improving collaboration and lowering cost. 
+\subsubsection{Design Implications}
+\begin{itemize}
+    \item Is the code for the model open-source?
+    \item Is there a plan for continuous updating and version control?
+    \item How accessible is the code?
+    \item How accessible are the datasets? 
+\end{itemize}
+
+\subsection{Adoption Checklist}
+Based on the framework presented above, we developed an adoption checklist for forest operational planning tools, outlining eight key criteria, verification points for each and the minimum acceptance levels required to ensure that the tools meet practical decision-making needs (\autoref{fig:checklist}). 
+
+% ---- Box 1 (tcolorbox + tabularx) ----
+\begin{figure}[htbp]
+\centering
+\begin{tcolorbox}[
+  title=\textbf{Adoption checklist for forest operational planning tools},
+  colback=white, colframe=black, arc=1mm, boxrule=0.4pt,
+  left=2mm, right=2mm, top=2mm, bottom=2mm]
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.7cm} Y Y}
+Criterion & What to verify & Minimum acceptance \\
+\midrule
+Inputs & Required datasets (blocks, roads, machines, shift rules, product specs) are defined with units and formats. & All inputs exist in your system; mappings to the required schema validated on a pilot block. \\
+Constraints & Legal, safety, terrain, seasonality, shift and move-up rules are representable. & $\geq$95\% of binding rules encoded or approximated; exceptions documented. \\
+Solution approach & Model/algorithm fits problem scale and re-plan cadence. & Instance solves within X minutes for daily re-plans; stable across seeds. \\
+Validation & KPIs and baselines are defined (cost, volume, utilization, move-ups, delay). & Back-test on $\geq$1 historical week; KPI deltas vs. baseline within agreed tolerance. \\
+Re-planning \& UX & Rolling-horizon or quick re-solve; user can lock assignments/overrides. & Re-plan without full rebuild; partial locks/overrides available in UI or config. \\
+Generalizability & Parameters externalized; site-specific constants isolated. & New area on-boarding requires configuration, not code changes. \\
+Openness \& maintenance & Code/data access, license, and support path are clear. & Repo or escrow; explicit license; versioned releases; change log. \\
+Compute \& deploy & Hardware/OS requirements and containerization documented. & Runs on available infrastructure; container or reproducible environment provided. \\
+\end{tabularx}
+\end{tcolorbox}
+\caption{Checklist for adoption of forest operational planning tools.}
+\label{fig:checklist}
+\end{figure}
+
+\section{Conclusion}
+This review shows that forest operational planning models have achieved considerable success in addressing specific challenges at individual sites and multi-site operations, particularly where models are tailored to local operational environments. This effectiveness is also supported by improvements in data availability, computational capacity and geospatial technology, however, these models fall short in reproducibility and broader applicability. Our review indicates that the majority of existing tools are difficult to reproduce or transfer beyond their original context or design case. 
+
+The current literature is well-established and advancements in technology are expanding the opportunities for the field. More complex and precise models are now feasible with advanced solutions approaches, but they are not always usable in practice due to barriers in accessibility and adaptability. Many existing tools are proprietary, technically complex or poorly documented which limits how effectively they can be applied in real-world operational forestry. 
+
+Many models are designed with hard-coded parameters, pushing the need for planning tools that can adapt to multiple sites and operational environments without rebuilding the models from scratch. Rather than using site-specificity as a limitation of these models, it should be incorporated as a structural and foundational design element in flexible and adaptable frameworks. This would allow for decisions to be driven by site-level data, as seen in the many models presented in this review, without sacrificing general utility.  Framing models in this way allows for operational planning systems that are responsive to local conditions and structured enough to be reused across contexts with minimal going back to the drawing board. This is especially helpful given the uncertain conditions faced by forest managers throughout their daily plans. 
+
+\subsection{Actionable Recommendations}
+Ultimately, forest operational planning should aim to support the real-world decisions that professionals are making every day. Connecting the dots between what is produced to improve forest operations and what is implemented in actual forest operations is critical to ensure the sustainability of the field. Therefore, we put forth three actionable recommendations in the development of these models
+\begin{itemize}
+    \item Parameterize site-specificity and avoid hard coding it into the models.
+    \item Mandate validation transparency in both datasets and performance metrics.
+    \item Publish minimum viable open artifacts to maintain transparency even if full source can’t be released.
+\end{itemize}
+
+The site-specificity needed for forest operational planning lends itself to the consistent development of bespoke solutions that can get the job done. By embracing site-specificity as a structural input instead of a barrier, however, forest operational planning research can evolve from isolated technical solutions towards more replicable and flexible planning systems that can better support forest professionals in their managerial decisions. 
+
+\section{Acknowledgments}
+We would like to acknowledge Cam Brown for his valuable insights and discussion.
+
+\section*{Disclosure statement}
+The authors report there are no competing interests to declare.
+
+\bibliographystyle{tfcse}
+\bibliography{interactcsesample}
+
+\section{Appendix}
+
+\begin{table}[H]
+\centering
+\caption{Search criteria used in Scopus and Web of Science databases}
+\label{tab:search_string}
+\resizebox{\textwidth}{!}{ % Resize to fit the page width
+\begin{tabular}{|c|p{0.8\textwidth}|} % Adjust width of the second column to fit the page
+\hline
+\textbf{Database} & \textbf{Search Criteria} \\ \hline
+Scopus & ( TITLE-ABS-KEY ( harvest* AND operation* ) AND TITLE-ABS-KEY ( movement OR location OR scheduling OR allocation ) AND LANGUAGE ( english ) AND TITLE-ABS-KEY ( program* OR design OR model OR decision ) AND TITLE-ABS-KEY ( forest OR wood OR timber ) AND TITLE-ABS-KEY ( machine OR equipment OR worker ) AND NOT TITLE-ABS-KEY ( bucking OR productivity OR efficiency ) ) AND ( LIMIT-TO ( DOCTYPE , "ar" ) ) AND ( LIMIT-TO ( LANGUAGE , "English" ) \\ \hline
+Web of Science & harvest* operation* (All Fields) and movement OR scheduling OR allocation OR location (Topic) and machine OR equipment OR worker (Topic) and program* OR model OR design OR decision (Topic) not bucking (Topic) and Article (Document Type) and forest OR wood OR timber (Topic) not productivity OR efficiency (Topic) and Article (Document Types) and English (Language) \\ \hline
+\end{tabular}
+}
+\label{appendix:criteria}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Open artifacts observed in systematic review}
+\label{appendix:artifacts}
+\resizebox{\textwidth}{!}{ % Resize to fit the page width
+\begin{tabular}{|c|p{0.8\textwidth}|} % Adjust width of the second column to fit the page
+\hline
+\textbf{Paper} & \textbf{Open Artifact} \\ \hline
+\citet{Viana2023} & https://gitlab.fing.edu.uy/victor.viana/fhtp/ \\ \hline
+\end{tabular}
+}
+\end{table}
+
+\end{document}
