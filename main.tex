@@ -1,6 +1,7 @@
 % interactcsesample.tex
 % v1.05 - August 2017
 
+\PassOptionsToPackage{margin=1in}{geometry}
 \documentclass[]{interact}
 
 \usepackage{epstopdf}% To incorporate .eps illustrations using PDFLaTeX, etc.
@@ -31,6 +32,7 @@
 \usepackage{booktabs,tabularx,longtable,threeparttable}
 \usepackage{siunitx}       % nice numbers; optional
 \usepackage{xcolor}        % subtle row shading; optional
+\definecolor{grey}{gray}{0.85}% required by prisma-flow-diagram styles
 \usepackage[most]{tcolorbox} % for Box 1
 \usepackage{lscape}        % for landscape table (optional)
 \usepackage{caption}
@@ -43,8 +45,27 @@
 \usepackage{tikz}
 \usepackage{caption}
 \usepackage{lipsum}
-\usepackage[margin=1in]{geometry}
+\usepackage{geometry}
+
+% Preprint metadata for EarthArXiv cover sheet and PDF properties
+\newcommand{\PreprintTitle}{Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems}
+\newcommand{\PreprintAuthors}{Rosalia Jaffray, Kathleen Coupland, and Gregory Paradis}
+\newcommand{\PreprintAffil}{Forest Resources and Ecosystem Services Hub (FRESH), Faculty of Forestry, University of British Columbia, Vancouver, Canada}
+\newcommand{\PreprintJournal}{International Journal of Forest Engineering}
+\newcommand{\PreprintLicense}{Creative Commons Attribution 4.0 International (CC BY 4.0)}
+\newcommand{\PreprintContact}{rjaffray@student.ubc.ca}
+
 \usepackage{hyperref}
+\hypersetup{
+  pdftitle={\PreprintTitle},
+  pdfauthor={Rosalia Jaffray, Kathleen Coupland, Gregory Paradis},
+  pdfkeywords={Systematic review, forest operational planning, optimization, simulation, decision support, scheduling},
+  pdfcreator={LaTeX},
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
 \usepackage{subcaption}
 \usepackage{lineno}
 \usepackage[utf8]{inputenc} % safe for accents if using pdfLaTeX
@@ -75,15 +96,52 @@
 \newtheorem{notation}{Notation}
 
 \begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries \PreprintTitle\par}
+\vspace{1.5em}
+{\large \PreprintAuthors\par}
+\vspace{0.75em}
+{\normalsize \PreprintAffil\par}
+\end{center}
+
+\vspace{1.5em}
+
+\noindent\textbf{EarthArXiv statement}\\
+This manuscript is a non-peer reviewed EarthArXiv preprint shared to encourage timely community feedback. It has been submitted to the \PreprintJournal{} for peer review.
+
+\vspace{1em}
+
+\noindent\textbf{Corresponding author:} Rosalia Jaffray (\href{mailto:\PreprintContact}{\PreprintContact})
+
+\vspace{0.75em}
+
+\noindent\textbf{Version:} \today\\
+\textbf{EarthArXiv DOI:} pending\\
+\textbf{License:} \PreprintLicense
+
+\vspace{1em}
+
+\noindent\textbf{Recommended citation}\\
+Jaffray, R., Coupland, K., \& Paradis, G. (2025). \emph{\PreprintTitle}. EarthArXiv preprint. DOI pending.
+
+\vfill
+
+\noindent This PDF contains the complete manuscript, figures, and tables intended for EarthArXiv dissemination. Supplementary resources referenced in the text are available via the repositories cited therein.
+\end{titlepage}
+
+\pagenumbering{arabic}
 \linenumbers
 
 \articletype{REVIEW PAPER}% Specify the article type or omit as appropriate
 
-\title{Forest harvesting operational planning tools: a systematic review of optimization, simulation, and spatial decision support systems}
+\title{\PreprintTitle}
 
 \author{
 \name{Rosalia Jaffray\thanks{CONTACT R. Jaffray. Email: rjaffray@student.ubc.ca}, Kathleen Coupland, Gregory Paradis}
-\affil{Forest Resources and Ecosystem Services Hub (FRESH), Faculty of Forestry, University of British Columbia, Vancouver, Canada}
+\affil{\PreprintAffil}
 }
 \maketitle
 
@@ -353,7 +411,7 @@ The studies included in this systematic review were conducted across a wide rang
 Unsurprisingly, the forest types represented in the reviewed materials are consistent with the geographic regions of study (i.e. the Scandinavian research is done on Boreal and the South American studies is done on plantations). Based on the geographic region and forest type specified in the model, different operational environment characteristics have been hard-coded into the model making it specific to that region or even as specific as that case study. As noted in \citet{venanzi2023smart}, different countries have different variability in forestry contexts. The USA for example has high variability whereas Chilean forestry is dominated by plantations. The presence of some geographies over others can also be explained by where the forest operations tend to be. There is higher adoption of technologies where those technologies meet the operational constraints of the terrain of that area.
 
 \subsubsection{Search Terms}
-Interestingly, the search terms used in this systematic review did not yield any results published earlier than 2005. It can be hypothesized that the search criteria excluded earlier papers because of changes in technology or terminology in the field. GIS software maturing in the early 2000s \citep{grigolato2017gis} and surges in OR popularity \citep{ronnqvist2023fifty} as well as a decrease in computer costs may have increased papers with these search terms in this post-2005 timeline. It could also be likely that the search terms are more aligned with the terminology used nowadays whereas more basic logistics studies may be excluded using these terms. For example, there was a notable increase in the use of the terms optimization and systems in keywords, titles and abstracts over time \autoref{fig:keyword}, which could support the shift towards more computationally advanced approaches in forest operations modeling. The emergence and increasing prevalence of the word <system and optimization>, in line with the network paradigm presented in the \citet{heinimann2007forest} as the ongoing phase of development in forest operations engineering and some working to fill the gap Heinimann identified in mathematical models that need to link optimization models to on-the-ground conditions by making them spatially explicit. More GIS shows alignment with spatially-explicit modeling as called for by \citet{heinimann2007forest}. While the standards and consistent modeling remains basically the same, the computational capabilities have advanced and may be more pressing in forest operational planning terminology. We see a similar trend in the post-2020 included articles with the incorporation of technology advancements like artificial intelligence (AI), machine learning (ML), and real-time sensing.
+Interestingly, the search terms used in this systematic review did not yield any results published earlier than 2005. It can be hypothesized that the search criteria excluded earlier papers because of changes in technology or terminology in the field. GIS software maturing in the early 2000s \citep{grigolato2017gis} and surges in OR popularity \citep{ronnqvist2023fifty} as well as a decrease in computer costs may have increased papers with these search terms in this post-2005 timeline. It could also be likely that the search terms are more aligned with the terminology used nowadays whereas more basic logistics studies may be excluded using these terms. For example, there was a notable increase in the use of the terms optimization and systems in keywords, titles and abstracts over time, which could support the shift towards more computationally advanced approaches in forest operations modeling. The emergence and increasing prevalence of the word <system and optimization>, in line with the network paradigm presented in the \citet{heinimann2007forest} as the ongoing phase of development in forest operations engineering and some working to fill the gap Heinimann identified in mathematical models that need to link optimization models to on-the-ground conditions by making them spatially explicit. More GIS shows alignment with spatially-explicit modeling as called for by \citet{heinimann2007forest}. While the standards and consistent modeling remains basically the same, the computational capabilities have advanced and may be more pressing in forest operational planning terminology. We see a similar trend in the post-2020 included articles with the incorporation of technology advancements like artificial intelligence (AI), machine learning (ML), and real-time sensing.
 
 \subsubsection{Study Limitations}
 The databases searched required institutional access, which presents a significant limitation to forestry practitioners who may not have access to these resources. Although many of the articles included were open-access, the accessibility of scientific literature remains a challenge for practical implementation. \citet{guldin2021systematic} highlighted similar concerns in their review of small domain estimation research, underscoring disparity of access between researchers and practitioners. The review was restricted to journal articles written in English, potentially excluding relevant literature published in other languages. This could result in a bias towards research from English-speaking countries, which may leave out findings that would be helpful in a global forestry context. To mitigate potential biases in data screening and extraction, a consensus-based approach was used. Clear documentation outlined the workflow of the screening process. Two reviewers independently reviewed all titles and abstracts with high inter-rater reliability statistics. We did not calculate inter-rater reliability statistics at the full-text stage because our process involved verification rather than independent screening. In the full-text review stage, a primary reviewer screened full-texts and the secondary reviewer verified these decisions as a quality assurance measure. As emphasized in \citet{belur2021interrater}, inter-rater reliability is influenced by human factors including prior knowledge and fatigue. We acknowledge that some reviewer discretion is inherent in systematic reviewing and have transparently reported our processes to support confidence in our findings. The nicheness of the topic could explain any directional bias, given the limited set of articles. However, the breadth and depth of literature covered here is likely sufficient to provide insights.This review did not apply a formal quality appraisal or risk of bias tool, which limits the ability to assess methodological rigor across studies. However, this decision was aligned with the descriptive aims of the review, which prioritized mapping themes, modeling characteristics, and research trends over evaluating intervention effectiveness.

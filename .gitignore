@@ -1,0 +1,45 @@
+# LaTeX intermediate and auxiliary files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.log
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.vrb
+*.xdv
+*.spl
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.thm
+
+# Latexmk specific scratch files
+*.auxlock
+*.fff
+*.ttt
+
+# Generated directories from packages like minted or glossaries
+_minted*
+*.pyg
+
+# Common OS artifacts
+.DS_Store
+Thumbs.db
